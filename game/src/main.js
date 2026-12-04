@@ -2,7 +2,7 @@
 import { VIEW } from './config.js';
 import { createInput, endFrame } from './input.js';
 import { createAudio } from './audio.js';
-import { newGame, tick } from './game.js';
+import { newGame, tick, launch } from './game.js';
 import { drawScene } from './scene.js';
 import { drawHud } from './hud.js';
 import { drawRadar, drawGalaxyMap } from './minimap.js';
@@ -46,7 +46,11 @@ function frame(now) {
   last = now;
   if (input.pressed.size || input.clicked || input.mouseDown) audio.start();
   const result = tick(state, input, dt);
-  if (result === 'restart') { state = newGame(7); state.mode = 'play'; }
+  if (result === 'restart') {
+    // A new expedition draws a new galaxy: the seed moves on by one each run.
+    state = newGame(state.seed + 1);
+    launch(state);
+  }
   for (const name of state.sfx) audio.play(name);
   state.sfx.length = 0;
   audio.setEngine(state.mode === 'play' ? state.ship.thrust * (state.ship.boost ? 1.3 : 1) : 0);
